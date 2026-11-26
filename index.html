@@ -375,9 +375,17 @@ table.grades { min-width: 760px; }
 .sem-bar i { display: block; height: 100%; background: linear-gradient(90deg, var(--accent), var(--accent-2)); }
 .brk-rows { display: flex; flex-direction: column; gap: 8px; }
 .cyc-status .t { font-family: var(--font-display); font-size: 22px; font-weight: 700; }
-.cyc-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto auto; gap: 8px; align-items: end; padding: 8px 0; border-top: 1px solid var(--line); }
-.cyc-row:first-of-type { border-top: 0; }
-@media (max-width: 560px) { .cyc-row { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto; } .cyc-row > span { grid-column: 1 / -1; order: 9; } }
+.cyc-cal { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 5px; max-width: 420px; }
+.cyc-cal .wd { text-align: center; font-size: 11px; font-weight: 700; color: var(--muted); padding-bottom: 2px; }
+.cyc-d { min-height: 40px; border: 1.5px solid transparent; border-radius: 10px; background: var(--surface-2); color: var(--ink); font: inherit; font-size: 14px; cursor: pointer; display: grid; place-items: center; padding: 0; }
+.cyc-d.guess { border-style: dashed; border-color: var(--c6); }
+.cyc-d.today { border-color: var(--ink); font-weight: 800; }
+.cyc-d.on { background: var(--c6); color: #fff; font-weight: 800; border-color: transparent; }
+.cyc-d.on.today { border-color: var(--ink); }
+.cyc-d:disabled { opacity: .35; cursor: default; }
+.cyc-d:not(:disabled):hover { filter: brightness(.96); }
+.cyc-mhead { display: flex; align-items: center; justify-content: space-between; gap: 8px; max-width: 420px; margin-bottom: 8px; }
+.cyc-mhead b { font-size: 15px; }
 .brk-row { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) minmax(0, 1fr) auto; gap: 6px; align-items: center; }
 @media (max-width: 560px) { .brk-row { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto; } .brk-row .bn { grid-column: 1 / -1; } }
 .sheet.wide { width: min(920px, 100%); }
@@ -624,11 +632,11 @@ const I18N = {
     moved: 'Moved', cancelled: 'Cancelled', occH: d => `This time only: ${d}`, occMove: 'Change the time for this day only', occCancel: 'Cancel this day only', occRestore: 'Undo: class happens as usual',
     movedFrom: (d, t) => `Moved from ${d}${t ? ' ' + t : ''}`, weeklyHint: 'Changes in the fields below apply to every week.', occMovedToast: 'Set the new date and time for this one.', occCancelToast: 'Cancelled for that day', occRestoreToast: 'Back to the usual time', online: 'Online', occOnline: 'Make this one online', occInPerson: 'Back to in person', occOnlineToast: 'Online for that day only', occInPersonToast: 'Back to in person',
     remindCancelled: n => `${n} class${n === 1 ? '' : 'es'} cancelled today`,
-    weekN: n => `Week ${n}`, weekOf: (n, t) => `Week ${n} of ${t}`, semBreak: 'Break', cycleNav: 'Period', cycleH: 'Period tracker', cycleSub: 'Saved with your own data, not shared with others', cycleShow: 'Period tracker', on: 'On', off: 'Off',
-    cycleDay: n => `Period day ${n}`, cycleEndToday: 'Ended today', cycleStartToday: 'Started today', cycleNext: 'Next period, about', cycleLate: n => `${n} day${n === 1 ? '' : 's'} later than expected`,
-    cycleNoData: 'Log your first period to see an estimate.', cycleAvgCycle: 'Average cycle', cycleAvgLen: 'Average period', cycleDays: n => `${n} day${n === 1 ? '' : 's'}`, cycleGuess: 'estimate, needs 2 or more records',
-    cycleHistory: 'History', cycleStart: 'Start', cycleEnd: 'End (leave empty if ongoing)', cycleAdd: 'Add', cycleLen: n => `${n} days`, cycleGap: n => `${n}-day cycle`, cycleBadEnd: 'The end date must be on or after the start date.',
-    cycleHint: 'Estimates come from your own records only. Do not use them for birth control or instead of medical advice.', holidaysH: 'Holidays', holidaysN: n => `${n} recorded`, holidaysEdit: 'Add or edit', holidaysEmpty: 'No holidays recorded yet.', holidayMisses: s => `No class: ${s}`, holidayPast: 'Past', semBefore: 'Before the semester', semAfter: 'After the semester',
+    weekN: n => `Week ${n}`, weekOf: (n, t) => `Week ${n} of ${t}`, semBreak: 'Break', cycleNav: 'Cycle', cycleH: 'Cycle log', cycleSub: 'Saved with your own data, not shared with others', cycleShow: 'Cycle log', on: 'On', off: 'Off',
+    cycleDay: n => `Day ${n}`, cycleNext: 'Next, about', cycleLate: n => `${n} day${n === 1 ? '' : 's'} later than expected`,
+    cycleNoData: 'Tick a day on the calendar to start.', cycleAvgCycle: 'Average cycle', cycleAvgLen: 'Average length', cycleDays: n => `${n} day${n === 1 ? '' : 's'}`, cycleGuess: 'estimate, needs 2 or more records',
+    cyclePrev: 'Previous month', cycleNextM: 'Next month', cycleLegend: 'Ticked', cycleLegendGuess: 'Expected',
+    cycleHint: 'Tap a day to tick it, tap again to untick. Estimates come from your own records and are only a guide.', holidaysH: 'Holidays', holidaysN: n => `${n} recorded`, holidaysEdit: 'Add or edit', holidaysEmpty: 'No holidays recorded yet.', holidayMisses: s => `No class: ${s}`, holidayPast: 'Past', semBefore: 'Before the semester', semAfter: 'After the semester',
     semSettings: 'Semester', semH: 'Semester settings', semName: 'Name', semNamePh: 'e.g. Trimester Oct 2026', semStart: 'First day', semEnd: 'Last day',
     breaksH: 'Breaks (no classes)', breakNamePh: 'e.g. Mid-term break', addBreak: 'Add break', clearSem: 'Clear semester', semCleared: 'Semester settings cleared',
     semHint: 'Weekly classes only show between the first and last day, and not during breaks. Week numbers skip break weeks. Make-up and moved classes always show.',
@@ -723,11 +731,11 @@ const I18N = {
     moved: '改时间', cancelled: '已取消', occH: d => `只针对这一次：${d}`, occMove: '只改这一次的时间', occCancel: '这一次取消', occRestore: '恢复，这一次照常上课',
     movedFrom: (d, t) => `原本：${d}${t ? ' ' + t : ''}`, weeklyHint: '下面栏位的修改会套用到每一周。', occMovedToast: '请设定这一次的新日期和时间。', occCancelToast: '这一天的课已取消', occRestoreToast: '已恢复原本的上课时间', online: 'Online', occOnline: '这堂改成 Online', occInPerson: '改回实体课', occOnlineToast: '只有这一堂改成 Online', occInPersonToast: '已改回实体课',
     remindCancelled: n => `今天有 ${n} 节课取消`,
-    weekN: n => `第 ${n} 周`, weekOf: (n, t) => `第 ${n} 周 / 共 ${t} 周`, semBreak: '假期', cycleNav: '经期', cycleH: '经期记录', cycleSub: '和你的其他数据存在一起，不会分享给别人', cycleShow: '经期记录', on: '开', off: '关',
-    cycleDay: n => `经期第 ${n} 天`, cycleEndToday: '今天结束', cycleStartToday: '今天开始', cycleNext: '下次经期大约在', cycleLate: n => `比预计晚了 ${n} 天`,
-    cycleNoData: '记录第一次经期后，这里会显示估算。', cycleAvgCycle: '平均周期', cycleAvgLen: '平均经期', cycleDays: n => `${n} 天`, cycleGuess: '估算值，需要 2 次以上记录',
-    cycleHistory: '记录', cycleStart: '开始', cycleEnd: '结束（还没结束就留空）', cycleAdd: '添加', cycleLen: n => `${n} 天`, cycleGap: n => `周期 ${n} 天`, cycleBadEnd: '结束日期不能早于开始日期。',
-    cycleHint: '估算只根据你自己的记录，不能用来避孕，也不能代替医生的建议。', holidaysH: '假期', holidaysN: n => `共 ${n} 个`, holidaysEdit: '添加或修改', holidaysEmpty: '还没有记录假期。', holidayMisses: s => `没有的课：${s}`, holidayPast: '已过', semBefore: '学期还没开始', semAfter: '学期已结束',
+    weekN: n => `第 ${n} 周`, weekOf: (n, t) => `第 ${n} 周 / 共 ${t} 周`, semBreak: '假期', cycleNav: '周期', cycleH: '周期记录', cycleSub: '和你的其他数据存在一起，不会分享给别人', cycleShow: '周期记录', on: '开', off: '关',
+    cycleDay: n => `第 ${n} 天`, cycleNext: '下次大约在', cycleLate: n => `比预计晚了 ${n} 天`,
+    cycleNoData: '在日历上点一下日期打勾就开始记录。', cycleAvgCycle: '平均周期', cycleAvgLen: '平均天数', cycleDays: n => `${n} 天`, cycleGuess: '估算值，需要 2 次以上记录',
+    cyclePrev: '上个月', cycleNextM: '下个月', cycleLegend: '已打勾', cycleLegendGuess: '预计',
+    cycleHint: '点日期打勾，再点一次取消。估算只根据你的记录，仅供参考。', holidaysH: '假期', holidaysN: n => `共 ${n} 个`, holidaysEdit: '添加或修改', holidaysEmpty: '还没有记录假期。', holidayMisses: s => `没有的课：${s}`, holidayPast: '已过', semBefore: '学期还没开始', semAfter: '学期已结束',
     semSettings: '学期设置', semH: '学期设置', semName: '名称', semNamePh: '例如：2026 年 10 月学期', semStart: '开始日期', semEnd: '结束日期',
     breaksH: '假期（不上课）', breakNamePh: '例如：期中假期', addBreak: '添加假期', clearSem: '清除学期设置', semCleared: '学期设置已清除',
     semHint: '每周的课只会在开始到结束日期之间显示，假期不显示。周数不计算假期周。补课和改时间的课一定会显示。',
@@ -784,7 +792,7 @@ const ICON_USER = '<svg width="14" height="14" viewBox="0 0 14 14" fill="none" s
 const ICON_LINK = '<svg width="13" height="13" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M5.8 8.2a2.6 2.6 0 0 0 3.7 0l2-2a2.6 2.6 0 0 0-3.7-3.7l-.8.8M8.2 5.8a2.6 2.6 0 0 0-3.7 0l-2 2a2.6 2.6 0 0 0 3.7 3.7l.8-.8"/></svg>';
 const ICON_ARCHIVE = '<svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><rect x="1.5" y="2" width="11" height="3" rx="1"/><path d="M2.5 5v6a1 1 0 0 0 1 1h7a1 1 0 0 0 1-1V5M5.5 7.5h3"/></svg>';
 const ICON_KEYS = '<svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><rect x="1" y="3" width="12" height="8" rx="1.5"/><path d="M3.5 5.5h.01M6 5.5h.01M8.5 5.5h.01M11 5.5h.01M4 8.5h6"/></svg>';
-const ICON_DROP = '<svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" aria-hidden="true"><path d="M7 1.5C7 1.5 2.8 6.2 2.8 8.9a4.2 4.2 0 0 0 8.4 0C11.2 6.2 7 1.5 7 1.5Z"/></svg>';
+const ICON_CYCLE = '<svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" aria-hidden="true"><circle cx="7" cy="7" r="5.2"/><circle cx="7" cy="7" r="1.6" fill="currentColor" stroke="none"/></svg>';
 const ICON_TT = '<svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"><rect x="1.5" y="2" width="11" height="10.5" rx="1.5"/><path d="M1.5 5.2h11M5.2 5.2v7.3M8.8 5.2v7.3"/></svg>';
 const ICON_IMAGE = '<svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"><rect x="1.5" y="2.5" width="11" height="9" rx="1.5"/><circle cx="5" cy="5.5" r="1"/><path d="M2 10.5l3.2-3 2.3 2 1.8-1.6 3.2 2.6"/></svg>';
 const ICON_TRASH = '<svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M2.5 4h9M5.5 4V2.5h3V4M3.5 4l.6 8h5.8l.6-8"/></svg>';
@@ -1177,40 +1185,66 @@ function layoutDay(list) {
   flush();
   return out;
 }
-/* period tracker: records live in settings/cycle as { periods: [{ id, start, end }] }; an empty end means still going */
-const cyclePeriods = () => { const c = state.settings && state.settings.cycle; return (c && Array.isArray(c.periods) ? c.periods : []).filter(x => x && isDate(x.start)).slice().sort((a, b) => a.start < b.start ? -1 : 1); };
-const writeCycle = periods => write('settings', 'cycle', { periods });
-const cycleNow = () => { const l = cyclePeriods().slice(-1)[0]; return l && !l.end && l.start <= today() ? l : null; };
-function cycleStats() {
-  const ps = cyclePeriods(), avg = a => Math.round(a.reduce((x, y) => x + y, 0) / a.length);
-  // gaps outside 15 to 60 days are probably a missed record, so they are left out
-  const gaps = ps.slice(1).map((x, i) => diffDays(ps[i].start, x.start)).filter(n => n >= 15 && n <= 60).slice(-6);
-  const lens = ps.filter(x => isDate(x.end)).map(x => diffDays(x.start, x.end) + 1).slice(-6);
-  const cycle = gaps.length ? avg(gaps) : 28, len = lens.length ? avg(lens) : 5;
-  const last = ps.slice(-1)[0];
-  return { ps, cycle, len, guessed: !gaps.length, next: last ? addDays(last.start, cycle) : null };
+/* cycle log: settings/cycle = { days: ['YYYY-MM-DD', ...] }, the ticked days; a run of back-to-back days is one record.
+   Older data stored { periods: [{ start, end }] }; it is read as the days it covers and rewritten as days on the next tick. */
+function cycleExpand(c) {
+  const set = new Set(), td = today();
+  if (c && Array.isArray(c.days)) c.days.forEach(d => { if (isDate(d) && d <= td) set.add(d); });
+  if (c && Array.isArray(c.periods)) c.periods.forEach(p => {
+    if (!p || !isDate(p.start) || p.start > td) return;
+    const e = isDate(p.end) && p.end >= p.start ? p.end : td;
+    for (let d = p.start, i = 0; d <= e && i < 15; d = addDays(d, 1), i++) set.add(d);
+  });
+  return [...set].sort();
 }
+const cycleTicked = () => cycleExpand(state.settings && state.settings.cycle);
+const writeCycle = days => write('settings', 'cycle', { days });
+function cycleRuns(days) {
+  const runs = [];
+  days.forEach(d => { const r = runs[runs.length - 1]; if (r && addDays(r.end, 1) === d) r.end = d; else runs.push({ start: d, end: d }); });
+  return runs;
+}
+function cycleStats() {
+  const td = today(), days = cycleTicked(), runs = cycleRuns(days), avg = a => Math.round(a.reduce((x, y) => x + y, 0) / a.length);
+  // gaps outside 15 to 60 days are probably a missed record, so they are left out
+  const gaps = runs.slice(1).map((x, i) => diffDays(runs[i].start, x.start)).filter(n => n >= 15 && n <= 60).slice(-6);
+  // a run that reaches yesterday or today may still be going, so its length is not counted yet
+  const lens = runs.filter(r => r.end < addDays(td, -1)).map(r => diffDays(r.start, r.end) + 1).slice(-6);
+  const cycle = gaps.length ? avg(gaps) : 28, len = lens.length ? avg(lens) : 5;
+  const last = runs[runs.length - 1];
+  return { days, runs, cycle, len, guessed: !gaps.length, now: last && last.end === td ? last : null, next: last ? addDays(last.start, cycle) : null };
+}
+let cycMonth = '';
 function cycleHTML() {
-  const L = T(), RO = state.readonly, td = today(), st = cycleStats(), now = cycleNow(), dis = RO ? 'disabled' : '';
+  const L = T(), RO = state.readonly, td = today(), st = cycleStats(), on = new Set(st.days), dis = RO ? 'disabled' : '';
   let status;
-  if (now) status = `<div class="t">${esc(L.cycleDay(diffDays(now.start, td) + 1))}</div>${!RO ? `<button class="btn primary" data-act="cyc-end">${esc(L.cycleEndToday)}</button>` : ''}`;
+  if (st.now) status = `<div class="t">${esc(L.cycleDay(diffDays(st.now.start, td) + 1))}</div>`;
   else if (st.next) {
     const n = diffDays(td, st.next);
-    status = `<div><div class="faint" style="font-size:12px;font-weight:700">${esc(L.cycleNext)}</div><div class="t">${esc(fmtDate(st.next))} ${esc(weekday(st.next))}</div><div class="${n < 0 ? 'warn-line' : 'faint'}" style="font-size:13px">${esc(n < 0 ? L.cycleLate(-n) : L.cd(n))}</div></div>${!RO ? `<button class="btn primary" data-act="cyc-start">${esc(L.cycleStartToday)}</button>` : ''}`;
-  } else status = `<div class="faint">${esc(L.cycleNoData)}</div>${!RO ? `<button class="btn primary" data-act="cyc-start">${esc(L.cycleStartToday)}</button>` : ''}`;
-  const rows = st.ps.slice().reverse();
-  return `<div class="head"><h1 style="gap:10px"><span style="color:var(--c1);display:grid">${ICON_DROP.replace('width="14" height="14"', 'width="22" height="22"')}</span>${esc(L.cycleH)}</h1><span class="sub">${esc(L.cycleSub)}</span></div>
+    status = `<div><div class="faint" style="font-size:12px;font-weight:700">${esc(L.cycleNext)}</div><div class="t">${esc(fmtDate(st.next))} ${esc(weekday(st.next))}</div><div class="${n < 0 ? 'warn-line' : 'faint'}" style="font-size:13px">${esc(n < 0 ? L.cycleLate(-n) : L.cd(n))}</div></div>`;
+  } else status = `<div class="faint">${esc(L.cycleNoData)}</div>`;
+  // expected days: from the next estimate for the usual length, only when nothing is ticked right now
+  const guess = new Set();
+  if (st.next && !st.now) for (let i = 0; i < st.len; i++) { const d = addDays(st.next < td ? td : st.next, i); guess.add(d); }
+  const curM = td.slice(0, 7);
+  if (!/^\d{4}-\d{2}$/.test(cycMonth) || cycMonth > curM) cycMonth = curM;
+  const y = +cycMonth.slice(0, 4), m = +cycMonth.slice(5, 7);
+  const lead = (new Date(y, m - 1, 1).getDay() + 6) % 7, dim = new Date(y, m, 0).getDate();
+  const title = ui.lang === 'zh' ? `${y} 年 ${m} 月` : new Date(y, m - 1, 1).toLocaleDateString('en', { month: 'long', year: 'numeric' });
+  let cells = (WEEKDAYS[ui.lang] || WEEKDAYS.en).map(w => `<div class="wd">${esc(w.replace('周', ''))}</div>`).join('') + '<div></div>'.repeat(lead);
+  for (let i = 1; i <= dim; i++) {
+    const d = `${cycMonth}-${String(i).padStart(2, '0')}`, fut = d > td;
+    const cls = ['cyc-d', on.has(d) ? 'on' : '', d === td ? 'today' : '', guess.has(d) && !on.has(d) ? 'guess' : ''].filter(Boolean).join(' ');
+    cells += `<button class="${cls}" data-act="cyc-day" data-date="${d}" aria-pressed="${on.has(d)}" aria-label="${esc(fmtDate(d))}" ${fut || RO ? 'disabled' : ''}>${i}</button>`;
+  }
+  return `<div class="head"><h1 style="gap:10px"><span style="color:var(--c6);display:grid">${ICON_CYCLE.replace('width="14" height="14"', 'width="22" height="22"')}</span>${esc(L.cycleH)}</h1><span class="sub">${esc(L.cycleSub)}</span></div>
   <section class="panel cyc-status"><div style="display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap">${status}</div>
-    ${st.ps.length ? `<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><span class="chip">${esc(L.cycleAvgCycle)} ${esc(L.cycleDays(st.cycle))}</span><span class="chip">${esc(L.cycleAvgLen)} ${esc(L.cycleDays(st.len))}</span>${st.guessed ? `<span class="faint" style="font-size:12px;align-self:center">${esc(L.cycleGuess)}</span>` : ''}</div>` : ''}
+    ${st.runs.length ? `<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><span class="chip">${esc(L.cycleAvgCycle)} ${esc(L.cycleDays(st.cycle))}</span><span class="chip">${esc(L.cycleAvgLen)} ${esc(L.cycleDays(st.len))}</span>${st.guessed ? `<span class="faint" style="font-size:12px;align-self:center">${esc(L.cycleGuess)}</span>` : ''}</div>` : ''}
   </section>
-  <section class="panel"><h2>${esc(L.cycleHistory)}</h2>
-    ${!RO ? `<form id="cyc-add" class="cyc-row"><label class="field"><span>${esc(L.cycleStart)}</span><input class="input" type="date" id="cyc-new-start" max="${td}" required></label><label class="field"><span>${esc(L.cycleEnd)}</span><input class="input" type="date" id="cyc-new-end" max="${td}"></label><button class="btn" type="submit">${ICON_PLUS}${esc(L.cycleAdd)}</button></form>` : ''}
-    ${rows.map(x => { const i = st.ps.indexOf(x), nx = st.ps[i + 1]; return `<div class="cyc-row">
-      <input class="input" type="date" data-cyc="${esc(x.id)}" data-cf="start" value="${esc(x.start)}" max="${td}" ${dis}>
-      <input class="input" type="date" data-cyc="${esc(x.id)}" data-cf="end" value="${esc(x.end || '')}" max="${td}" ${dis}>
-      <span class="faint" style="font-size:12px">${esc([isDate(x.end) ? L.cycleLen(diffDays(x.start, x.end) + 1) : '', nx ? L.cycleGap(diffDays(x.start, nx.start)) : ''].filter(Boolean).join(' · '))}</span>
-      ${!RO ? `<button class="icon-btn" data-act="cyc-del" data-id="${esc(x.id)}" aria-label="${esc(L.del)}">${ICON_X}</button>` : ''}
-    </div>`; }).join('')}
+  <section class="panel">
+    <div class="cyc-mhead"><button class="icon-btn" data-act="cyc-month" data-dir="-1" aria-label="${esc(L.cyclePrev)}">‹</button><b>${esc(title)}</b><button class="icon-btn" data-act="cyc-month" data-dir="1" aria-label="${esc(L.cycleNextM)}" ${cycMonth >= curM ? 'disabled' : ''}>›</button></div>
+    <div class="cyc-cal">${cells}</div>
+    <div style="display:flex;gap:14px;flex-wrap:wrap;margin-top:10px;font-size:12px" class="faint"><span><span class="cyc-d on" style="display:inline-block;min-height:0;width:12px;height:12px;border-radius:4px;vertical-align:-2px"></span> ${esc(L.cycleLegend)}</span><span><span class="cyc-d guess" style="display:inline-block;min-height:0;width:12px;height:12px;border-radius:4px;vertical-align:-2px"></span> ${esc(L.cycleLegendGuess)}</span></div>
     <p class="faint" style="margin:10px 0 0;font-size:12px">${esc(L.cycleHint)}</p>
   </section>`;
 }
@@ -2097,7 +2131,7 @@ function renderRail() {
         <button class="nav-item ${ui.planId === 'hub' ? 'active' : ''}" data-act="goto" data-plan="hub"><span class="dot hub"></span><span class="name">${esc(L.overview)}</span>${hubOverdue ? `<span class="badge">${hubOverdue}</span>` : ''}</button>
         ${state.mode !== 'signin' ? (() => { const n = allTasks().filter(t => t.myDay === today() && t.progress !== 'done').length; return `<button class="nav-item ${ui.planId === 'myday' ? 'active' : ''}" data-act="goto" data-plan="myday"><span style="display:grid;place-items:center;width:10px;color:var(--warn)">${ICON_SUN.replace('<svg', '<svg width="14" height="14"')}</span><span class="name">${esc(L.myDay)}</span>${n ? `<span class="count" style="font-size:12px;font-weight:800;color:var(--muted)">${n}</span>` : ''}</button>`; })() : ''}
         ${state.mode !== 'signin' ? `<button class="nav-item ${ui.planId === 'timetable' ? 'active' : ''}" data-act="goto" data-plan="timetable"><span style="display:grid;place-items:center;width:10px;color:var(--info)">${ICON_TT}</span><span class="name">${esc(L.timetable)}</span></button>` : ''}
-        ${state.mode !== 'signin' && ui.cycle ? `<button class="nav-item ${ui.planId === 'cycle' ? 'active' : ''}" data-act="goto" data-plan="cycle"><span style="display:grid;place-items:center;width:10px;color:var(--c1)">${ICON_DROP}</span><span class="name">${esc(L.cycleNav)}</span></button>` : ''}
+        ${state.mode !== 'signin' && ui.cycle ? `<button class="nav-item ${ui.planId === 'cycle' ? 'active' : ''}" data-act="goto" data-plan="cycle"><span style="display:grid;place-items:center;width:10px;color:var(--c6)">${ICON_CYCLE}</span><span class="name">${esc(L.cycleNav)}</span></button>` : ''}
       </nav>
     </div>
     <div>
@@ -2756,9 +2790,7 @@ function parseBackup(text) {
     settings.courseDocs = { list: cd.list.slice(0, 500).map(l => l && str(l.course, 120) && normalizeUrl(l.url) ? { id: str(l.id, 60) || uid(), course: str(l.course, 120), url: normalizeUrl(l.url), title: str(l.title, 80) } : null).filter(Boolean) };
   }
   const cy = d.settings && d.settings.cycle;
-  if (cy && Array.isArray(cy.periods)) {
-    settings.cycle = { periods: cy.periods.slice(0, 500).filter(x => x && isDate(x.start)).map(x => ({ id: str(x.id, 60) || uid(), start: x.start, end: isDate(x.end) && x.end >= x.start ? x.end : '' })) };
-  }
+  if (cy && (Array.isArray(cy.days) || Array.isArray(cy.periods))) settings.cycle = { days: cycleExpand({ days: Array.isArray(cy.days) ? cy.days.slice(0, 5000) : [], periods: Array.isArray(cy.periods) ? cy.periods.slice(0, 500) : [] }) };
   return { plans, tasks, classes, settings };
 }
 function applyImport(data, replace, byName) {
@@ -2845,9 +2877,15 @@ document.addEventListener('click', e => {
     case 'lang': ui.lang = el.dataset.lang; savePrefs(); render(); if ($('#settings-sheet')) openSettings(); break;
     case 'theme': ui.theme = el.dataset.themeVal; savePrefs(); render(); if ($('#settings-sheet')) openSettings(); break;
     case 'cycle-show': ui.cycle = el.dataset.on === '1'; if (!ui.cycle && ui.planId === 'cycle') ui.planId = 'hub'; savePrefs(); render(); if ($('#settings-sheet')) openSettings(); break;
-    case 'cyc-start': if (!RO && !cycleNow()) writeCycle([...cyclePeriods(), { id: uid(), start: today(), end: '' }]); break;
-    case 'cyc-end': { const cur = cycleNow(); if (!RO && cur) writeCycle(cyclePeriods().map(x => x.id === cur.id ? Object.assign({}, x, { end: today() }) : x)); break; }
-    case 'cyc-del': if (!RO) writeCycle(cyclePeriods().filter(x => x.id !== el.dataset.id)); break;
+    case 'cyc-day': {
+      const d = el.dataset.date; if (RO || !isDate(d) || d > today()) break;
+      const set = new Set(cycleTicked()); if (set.has(d)) set.delete(d); else set.add(d);
+      writeCycle([...set].sort()); break;
+    }
+    case 'cyc-month': {
+      const y = +cycMonth.slice(0, 4), m = +cycMonth.slice(5, 7) - 1 + (+el.dataset.dir || 0), dt = new Date(y, m, 1);
+      cycMonth = `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}`; render(); break;
+    }
     case 'timefmt': ui.timeFmt = el.dataset.fmt === '12' ? '12' : '24'; savePrefs(); render(); if ($('#settings-sheet')) openSettings(); break;
     case 'backup': closeBackup(); openBackup(); break;
     case 'undo': undoDelete(); break;
@@ -3119,12 +3157,6 @@ document.addEventListener('input', e => {
 
 document.addEventListener('change', e => {
   const el = e.target, id = el.id;
-  if (el.dataset && el.dataset.cyc && !state.readonly) {
-    const x = cyclePeriods().find(p => p.id === el.dataset.cyc); if (!x) return;
-    const next = Object.assign({}, x, { [el.dataset.cf]: el.value });
-    if (!isDate(next.start) || (next.end && (!isDate(next.end) || next.end < next.start))) { toast(T().cycleBadEnd); render(); return; }
-    writeCycle(cyclePeriods().map(p => p.id === x.id ? next : p)); return;
-  }
   if (id === 'imp-file') {
     const file = el.files && el.files[0]; if (!file) return;
     const reader = new FileReader();
@@ -3286,11 +3318,6 @@ document.addEventListener('submit', e => {
     $('#grade-new-name').value = '';
     createTask(ui.planId, { title: name, inGrades: true });
     setTimeout(() => $("#grade-new-name")?.focus(), 0);
-  } else if (f.id === 'cyc-add') {
-    const start = $('#cyc-new-start').value, end = $('#cyc-new-end').value;
-    if (!isDate(start)) return;
-    if (end && (!isDate(end) || end < start)) { toast(T().cycleBadEnd); return; }
-    writeCycle([...cyclePeriods(), { id: uid(), start, end: end || '' }]);
   } else if (f.id === 'doc-add') {
     const c = state.classes[openClassId]; if (!c) return;
     const url = normalizeUrl($('#doc-url').value);
